@@ -2,12 +2,13 @@
   <div class="page-split">
     <div class="page-split-main">
       <Table
+        :size="panelData.size"
         :data="merged.data"
         :span-method="merged.spanMethod"
         :columns="columns"
-        :if-index="ifIndex"
-        :if-radio="ifRadio"
-        :if-selection="ifSelection"
+        :if-index="panelData.ifIndex"
+        :if-radio="panelData.ifRadio"
+        :if-selection="panelData.ifSelection"
         :page-config="pageConfig"
         :default-sort="{ prop: '', order: 'ascending' }"
         @page-change="onPageChange"
@@ -15,99 +16,112 @@
     </div>
 
     <Panel>
-      <div class="panel-item">
-        <span>分页</span>
-        <el-switch v-model="showPage" />
-      </div>
-      <div class="panel-item">
-        <span>序号</span>
-        <el-switch v-model="ifIndex" />
-      </div>
-      <div class="panel-item">
-        <span>单选</span>
-        <el-switch v-model="ifRadio" />
-      </div>
-      <div class="panel-item">
-        <span>复选框</span>
-        <el-switch v-model="ifSelection" />
-      </div>
-      <div class="panel-item">
-        <span>合并</span>
-        <el-switch v-model="ifMerge" />
-      </div>
-
-      <el-button type="primary" size="small" @click="onExport">导出 Excel</el-button>
+      <Form
+        style="margin-left:-9px"
+        :item-array="panelItems"
+        :data="panelData"
+        :operate="[{ label: '导出 Excel', type: 'primary' }]"
+        label-width="calc(100% - 100px)"
+        form-item-width="100%"
+        @operate-click="onPanelOperate"
+      />
     </Panel>
   </div>
 </template>
 
 <script setup lang="ts">
-import Table from '@/components/table/index.vue'
-import Panel from '@/components/Panel.vue'
-import { mergeCell } from '@/components/table/merge'
-import { exportTable, type ExportColumn } from '@/components/table/export'
-import { tableColumns, tableData } from '@/components/table/mockdata'
+import Table from "@/components/table/index.vue";
+import Form from "@/components/form/index.vue";
+import Panel from "@/components/Panel.vue";
+import { mergeCell } from "@/components/table/merge";
+import { exportTable, type ExportColumn } from "@/components/table/export";
+import { tableColumns, tableData } from "@/components/table/mockdata";
+import type { FormItem } from "@/components/form/mockdata";
 
-const showPage = ref(false)
-const ifIndex = ref(false)
-const ifRadio = ref(false)
-const ifSelection = ref(true)
-const ifMerge = ref(false)
+// 面板上的开关项
+const panelItems: FormItem[] = [
+  { label: "尺寸", key: "size", type: "select", list: [
+    { label: "默认", value: "default" },
+    { label: "放大", value: "large" },
+    { label: "缩小", value: "small" }
+  ]},
+  { label: "分页", key: "showPage", type: "switch" },
+  { label: "序号", key: "ifIndex", type: "switch" },
+  { label: "单选（可点击行）", key: "ifRadio", type: "switch" },
+  { label: "复选框", key: "ifSelection", type: "switch" },
+  { label: "合并", key: "ifMerge", type: "switch" },
+];
 
-// 固定的合并字段
-const mergeFields = ['gender', 'age']
+const panelData = reactive({
+  size: "default" as "default" | "small" | "large",
+  showPage: false,
+  ifIndex: false,
+  ifRadio: false,
+  ifSelection: true,
+  ifMerge: false,
+});
 
-const page = ref(1)
-const pageSize = ref(20)
+const page = ref(1);
+const pageSize = ref(20);
 
 // 当前展示的数据（先分页，合并等操作只作用于这部分）
 const pageData = computed(() =>
-  showPage.value
-    ? tableData.slice((page.value - 1) * pageSize.value, page.value * pageSize.value)
+  panelData.showPage
+    ? tableData.slice(
+        (page.value - 1) * pageSize.value,
+        page.value * pageSize.value,
+      )
     : tableData,
-)
+);
 
 // 本页面不做排序：列统一关掉 sortable，避免 Element Plus 自带排序打乱合并分组
-const columns = tableColumns.map((col) => ({ ...col, sortable: false as const }))
+const columns = tableColumns.map((col) => ({
+  ...col,
+  sortable: false as const,
+}));
 
 // 开启合并时，对「当前展示的数据」排序后合并
 const merged = computed(() =>
-  ifMerge.value
-    ? mergeCell(pageData.value, mergeFields)
+  panelData.ifMerge
+    ? mergeCell(pageData.value, ["gender", "age"])
     : { data: pageData.value, spanMethod: undefined },
-)
+);
 
 const pageConfig = computed(() => ({
-  show: showPage.value,
+  show: panelData.showPage,
   total: tableData.length,
   current: page.value,
   pageSize: pageSize.value,
-}))
+}));
 
 const onPageChange = ({ current, size }: { current: number; size: number }) => {
-  page.value = current
-  pageSize.value = size
-}
+  page.value = current;
+  pageSize.value = size;
+};
 
 // 导出列：序号（开启时）+ 基础列，操作列不导出
 const exportColumns = computed<ExportColumn[]>(() => {
-  const cols: ExportColumn[] = []
-  const offset = showPage.value ? (page.value - 1) * pageSize.value : 0
+  const cols: ExportColumn[] = [];
+  const offset = panelData.showPage ? (page.value - 1) * pageSize.value : 0;
 
-  if (ifIndex.value) {
+  if (panelData.ifIndex) {
     cols.push({
-      prop: 'index',
-      label: '序号',
-      align: 'center',
+      prop: "index",
+      label: "序号",
+      align: "center",
       getValue: (_row, index) => String(offset + index + 1),
-    })
+    });
   }
 
-  return [...cols, ...tableColumns]
-})
+  return [...cols, ...tableColumns];
+});
 
-const onExport = () =>
-  exportTable({
-    sheets: [{ columns: exportColumns.value, data: merged.value.data }],
-  })
+// 面板底部按钮
+const onPanelOperate = ({ label }: { label: string }) => {
+  if (label === "导出 Excel") {
+    exportTable({
+      sheets: [{ columns: exportColumns.value, data: merged.value.data }],
+    });
+  }
+};
 </script>

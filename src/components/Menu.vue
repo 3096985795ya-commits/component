@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{ menus?: MenuItem[] }>(), {
       children: [
         { index: '/table', title: '表格' },
         { index: '/form', title: '表单' },
+        { index: '/file', title: '文件' },
         { index: '/select', title: '选择器' },
         { index: '/segment', title: '自定义分段' },
       ],
@@ -32,8 +33,9 @@ const props = withDefaults(defineProps<{ menus?: MenuItem[] }>(), {
   ],
 })
 
-// 默认选中第一个一级菜单下的第一个二级菜单
-const active = computed(() => props.menus[0]?.children?.[0]?.index ?? props.menus[0]?.index ?? '')
+// 选中项跟着当前路由走，刷新 / 直接进二级页面都能正确高亮
+const route = useRoute()
+const active = computed(() => route.path)
 </script>
 
 <style scoped lang="scss">

@@ -1,12 +1,12 @@
 <template>
-  <div class="table-wrap">
+  <div class="table-wrap" :style="{height}">
     <el-table
       v-bind="$attrs"
       :data="rows"
+      :size="size"
       height="100%"
       border
-      class="table"
-      :class="{ 'table-clickable': ifRadio }"
+      :class="['table', { 'table-clickable': ifRadio }]"
       :highlight-current-row="ifRadio"
       :default-sort="defaultSort"
       @sort-change="handleSortChange"
@@ -47,9 +47,9 @@
         <el-button
           v-for="btn in operate"
           :key="btn.label"
-          class="operate-btn"
+          :class="`operate-btn operate-btn--${btn.type}`"
           :type="btn.type"
-          size="small"
+          :size="size"
           @click="emit('operate-click', { label: btn.label, row })"
         >
           {{ btn.label }}
@@ -80,7 +80,6 @@ import {
   tableColumns,
   tableData,
   tableOperate,
-  type EmptyPos,
   type OperateItem,
   type PageConfig,
   type SortChange,
@@ -96,7 +95,9 @@ const props = withDefaults(
   defineProps<{
     columns?: TableColumn[]
     data?: TableRow[]
-    emptyPos?: EmptyPos // 空数据放在最前 / 最后，默认 last
+    size?: 'large' | 'default' | 'small'
+    height?: string
+    emptyPos?: 'first' | 'last' // 空数据放在最前 / 最后，默认 last
     defaultSort?: Sort // 初始排序，参数同 sort-change
     ifIndex?: boolean // 是否显示序号列
     ifSelection?: boolean // 是否多选
@@ -107,6 +108,8 @@ const props = withDefaults(
   {
     columns: () => tableColumns,
     data: () => tableData,
+    size: 'default',
+    height: '100%',
     emptyPos: 'last',
     defaultSort: () => ({ prop: 'age', order: 'ascending' }),
     ifIndex: false,

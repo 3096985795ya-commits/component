@@ -5,13 +5,11 @@
 .table-wrap {
   display: flex;
   flex-direction: column;
-  height: 100%;
   gap: 12px;
 }
 
 .table {
-  flex: 1;
-  min-height: 0;
+  height: 100%;
   width: 100%;
   letter-spacing: 0.3px;
   --el-table-bg-color: #fff;
@@ -102,11 +100,10 @@
   }
 
   // 操作列按钮：圆角胶囊，浅底同色字，悬浮 / 聚焦不变色
+  // 尺寸跟着表格的 size prop 走（高度、字号由 Element 控制），颜色、圆角、内边距保持原样
   .operate-btn {
-    height: 28px;
     padding: 0 14px;
     margin: 0 6px 0 0;
-    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.3px;
     border-radius: 14px;
@@ -121,8 +118,10 @@
       margin-right: 0;
     }
 
+    // 配色用自己声明的类名（operate-btn--xxx），不能依赖 .el-button--xxx：
+    // 尺寸为 default 时 Element 会给按钮加 .el-button--default，会和「default 配色」撞在一起
     @each $type, $tone in $btn-tones {
-      &.el-button--#{$type} {
+      &--#{$type} {
         --el-button-bg-color: #{map.get($tone, bg)};
         --el-button-text-color: #{map.get($tone, text)};
         --el-button-border-color: #{map.get($tone, border)};

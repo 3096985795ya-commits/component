@@ -9,9 +9,6 @@ export interface SortChange {
   order: SortOrder
 }
 
-// 空数据位置
-export type EmptyPos = 'first' | 'last'
-
 // 操作列按钮
 export interface OperateItem {
   label: string
