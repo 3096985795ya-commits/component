@@ -1,10 +1,6 @@
 node_modules
 dist
 
-# 暂时不提交：表单组件（待完善）
-src/components/form/
-src/views/Form.vue
-
 *.local
 .DS_Store
 .vscode/*

@@ -1,0 +1,306 @@
+@use 'sass:map';
+@use '@/assets/scss/variable.scss' as *;
+
+// 表单：只把 Element 的主题变量换成系统的紫色系，细节全部用默认样式
+// 一行多个：直接用 el-form 自己的 flex 换行，宽度由表单项自己的 width 决定
+// （box-sizing 全局已有，不用重复写）
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  height: fit-content;
+  overflow: auto;
+
+  // label 宽度：由 labelWidth 这个 prop 通过行内 CSS 变量传入，默认 80px
+  --form-label-width: 80px;
+
+  // 星号位：label 和 top 模式下的内容区共用，保证两边左对齐
+  --form-required-width: 9px;
+  --form-required-gap: 4px;
+
+  // 文字 / 边框
+  --el-text-color-regular: #{$ink}; // 标签、输入文字
+  --el-text-color-placeholder: #a89fb8; // 占位文字（与面板下拉一致）
+  --el-border-color: #{$soft}; // 输入框默认边框
+  --el-border-color-hover: #{$soft}; // 悬浮与默认同色
+
+  // 单选 / 多选 / 选中的颜色
+  --el-color-primary: #{$plum};
+
+  // 错误色换成系统的暗红，校验提示和出错边框都不会是刺眼的红
+  --el-color-danger: #{map.get($btn-tones, danger, text)};
+  --el-color-danger-light-9: #{map.get($btn-tones, danger, bg)};
+
+  // 字号 13px
+  --el-font-size-base: 13px;
+
+  letter-spacing: 0.3px;
+
+  // 输入框 / 多行文本 / 日期区间框：Element 把 --el-input-* 定义在 .el-input、.el-textarea 自身，
+  // 只能在这一层覆盖，否则聚焦会退回默认的 --el-color-primary（蓝色）
+  .el-input,
+  .el-textarea,
+  .el-range-editor {
+    --el-input-border-radius: 8px; // 圆角对齐面板里的下拉
+    --el-input-border-color: #{$soft}; // 默认
+    --el-input-hover-border-color: #{$soft}; // 悬浮 = 默认
+    --el-input-focus-border-color: #{$soft}; // 聚焦 = 默认
+    --el-input-icon-color: #a89fb8; // 清空按钮
+    --el-input-clear-hover-color: #a89fb8; // 清空按钮悬浮同色
+  }
+
+  // 开关
+  .el-switch {
+    --el-switch-on-color: #{$plum};
+    --el-switch-off-color: #{$soft};
+  }
+
+  // 下拉框：圆角、字号与输入框一致；悬浮 / 聚焦边框也不变色
+  .el-select__wrapper {
+    border-radius: 8px;
+    font-size: 13px;
+
+    &.is-hovering:not(.is-focused),
+    &.is-focused {
+      box-shadow: 0 0 0 1px #{$soft} inset;
+    }
+  }
+
+  // 多选时折叠的标签：浅紫胶囊
+  .el-tag {
+    --el-tag-bg-color: #f5f1fd;
+    --el-tag-border-color: #e3d9f6;
+    --el-tag-text-color: #{$plum};
+  }
+}
+
+// 插槽里的自定义内容：作为 el-form 的直接子项，默认占满一行；表单项的宽度仍由 width 控制
+.form > :not(.el-form-item) {
+  width: 100%;
+}
+
+// 单项：间距 + label 固定宽度
+.form .el-form-item {
+  --el-form-item-margin-bottom: 16px;
+
+  .el-form-item__label {
+    width: var(--form-label-width);
+  }
+
+  // 星号占位：不管必填与否，label 左侧都留出同样宽度的星号位，文字才能对齐
+  // 必填时 Element 自己的规则会把它显示出来；这里把两边的宽度统一成变量，避免对不齐
+  > .el-form-item__label::before,
+  &.is-required:not(.is-no-asterisk).asterisk-left > .el-form-item__label::before {
+    content: '*';
+    width: var(--form-required-width);
+    margin-right: var(--form-required-gap);
+    text-align: center;
+    visibility: hidden;
+  }
+
+  // 必填时再把星号显示出来（颜色等取 Element 自己的规则）
+  &.is-required:not(.is-no-asterisk).asterisk-left > .el-form-item__label::before {
+    visibility: visible;
+  }
+
+  // 内容区顶部对齐
+  .el-form-item__content {
+    align-items: flex-start;
+  }
+
+  // 校验提示：不再绝对定位压住下一行，自己占一行、小字暗红
+  .el-form-item__error {
+    position: static;
+    flex: 0 0 100%;
+    padding-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+  }
+}
+
+// 底部按钮：结构同表格操作列，配色也沿用那套（primary 用主色填充，其余浅底同色字）
+.form-footer {
+  display: flex;
+  gap: 8px;
+  // 左边让出 label 的宽度，按钮区和上面的控件左右对齐（labelWidth 传什么就跟到哪）
+  padding: 4px 0 0 calc(var(--form-required-width) + var(--form-required-gap));;
+
+  // 每个按钮平均占满整行，间距 8px
+  .el-button {
+    flex: 1;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    border-radius: 6px;
+    box-shadow: none;
+
+    // Element 给相邻按钮加的左边距去掉，间距统一用 gap
+    & + .el-button {
+      margin-left: 0;
+    }
+
+    // 悬浮 / 聚焦 / 按下都保持原样
+    --el-button-hover-bg-color: var(--el-button-bg-color);
+    --el-button-hover-border-color: var(--el-button-border-color);
+    --el-button-hover-text-color: var(--el-button-text-color);
+    --el-button-active-bg-color: var(--el-button-bg-color);
+    --el-button-active-border-color: var(--el-button-border-color);
+    --el-button-active-text-color: var(--el-button-text-color);
+    --el-button-outline-color: transparent;
+  }
+
+  // 非主色按钮：浅底同色字（与表格操作列同一套颜色，只是宽度和圆角不同）
+  // 用自己声明的类名，避开 .el-button--xxx（尺寸为 default 时会撞车）
+  @each $type, $tone in $btn-tones {
+    .form-btn--#{$type} {
+      --el-button-bg-color: #{map.get($tone, bg)};
+      --el-button-border-color: #{map.get($tone, border)};
+      --el-button-text-color: #{map.get($tone, text)};
+    }
+  }
+}
+
+// ① left：label 左对齐
+.form-item--left .el-form-item__label {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+// ② right：label 右对齐（默认）
+.form-item--right .el-form-item__label {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+// ③ top：label 独占一行，内容在下面
+.form-item--top {
+  flex-direction: column;
+  align-items: flex-start;
+
+  .el-form-item__label {
+    width: 100%;
+    height: auto;
+    padding-right: 0;
+    margin-bottom: 6px;
+    line-height: 22px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .el-form-item__content {
+    width: 100%;
+    // 内容区也用 before 占出同样的星号位，和上面的标签文字左对齐
+    padding-left: calc(var(--form-required-width) + var(--form-required-gap));
+    position: relative;
+
+    &::before {
+      content: '*';
+      position: absolute;
+      left: 0;
+      width: var(--form-required-width);
+      text-align: center;
+      visibility: hidden;
+    }
+  }
+
+  // 校验提示占满一行，抵消上面的缩进，从最左侧开始
+  .el-form-item__error {
+    margin-left: calc(-1 * (var(--form-required-width) + var(--form-required-gap)));
+  }
+}
+
+// 下拉面板挂到 body 上，只能用全局类名（模板里固定 popper-class="form-popper"），风格与面板里的下拉一致
+.form-popper {
+  // 日期面板的选中色也跟着主题走
+  --el-color-primary: #{$plum};
+  --el-color-primary-light-5: #{$accent};
+  --el-color-primary-light-8: #{$soft};
+  --el-color-primary-light-9: #f5f1fd;
+  --el-text-color-regular: #{$ink};
+
+  border-radius: 10px;
+  border-color: $soft;
+  box-shadow: 0 6px 20px rgba(92, 82, 112, 0.14);
+  padding: 4px;
+
+  .el-select-dropdown__item {
+    height: 28px;
+    border-radius: 6px;
+    color: $plum;
+    font-size: 12px;
+    line-height: 28px;
+    padding: 0 10px;
+
+    // 相邻项之间留一点缝，悬停 / 选中的紫色底色不会粘成一块
+    & + .el-select-dropdown__item {
+      margin-top: 4px;
+    }
+
+    &.is-hovering,
+    &:hover {
+      color: $deep;
+      background-color: #f8f5fd;
+    }
+
+    &.is-selected {
+      color: $plum;
+      background-color: #f5f1fd;
+      font-weight: 600;
+    }
+  }
+
+  // 多选时右侧的勾跟随主题色
+  &.is-multiple .el-select-dropdown__item.is-selected::after {
+    background-color: $plum;
+  }
+
+  // 折叠标签的 tooltip：内容自适应、标签不被压缩、配色与系统一致
+  .el-select__selection {
+    gap: 6px;
+    max-width: 320px;
+  }
+
+  .el-select__selected-item {
+    max-width: 100%;
+  }
+
+  .el-tag {
+    --el-tag-bg-color: #f5f1fd;
+    --el-tag-border-color: #e3d9f6;
+    --el-tag-text-color: #{$plum};
+    flex: none;
+    max-width: 100%;
+  }
+
+  // 日期面板（单日期 root 是 .el-picker-panel.el-date-picker，区间是 .el-picker-panel.el-date-range-picker）
+  // 区间底色默认取的是灰蓝，这里统一换成浅紫；选 .el-picker-panel 两种面板都能盖到
+  .el-picker-panel {
+    --el-datepicker-inrange-bg-color: #f5f1fd;
+    --el-datepicker-inrange-hover-bg-color: #ece6f7;
+    --el-datepicker-inner-border-color: #{$soft}; // 面板分割线
+  }
+
+  // 右下的「清空(text) / 确定(plain)」：悬浮、聚焦、按下都保持原样
+  .el-picker-panel__footer .el-button {
+    --el-button-hover-text-color: var(--el-button-text-color);
+    --el-button-hover-bg-color: var(--el-button-bg-color);
+    --el-button-hover-border-color: var(--el-button-border-color);
+    --el-button-active-text-color: var(--el-button-text-color);
+    --el-button-active-bg-color: var(--el-button-bg-color);
+    --el-button-active-border-color: var(--el-button-border-color);
+    --el-button-outline-color: transparent;
+
+    // text 按钮的悬浮 / 按下背景是写死的 --el-fill-color-light、--el-fill-color，这里按状态压掉
+    &.is-text:not(.is-disabled) {
+      &:hover,
+      &:focus,
+      &:active {
+        background-color: transparent;
+        color: var(--el-button-text-color);
+      }
+    }
+  }
+}
