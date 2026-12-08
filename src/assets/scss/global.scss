@@ -1,0 +1,40 @@
+// 全局样式（main.ts 中统一引入）
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background: #fff;
+  color: $ink;
+}
+
+// 页面布局：左右分欄
+.page-split {
+  display: flex;
+  gap: 16px;
+  height: 100%;
+
+  > .page-split-main {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// 复选框：紫色系（加 body 前缀提高优先级，避免被按需加载的 EP 样式覆盖）
+body .el-checkbox {
+  --el-checkbox-input-border: 1px solid #{$soft};
+  --el-checkbox-input-border-color-hover: #{$plum};
+  --el-checkbox-checked-bg-color: #{$plum};
+  --el-checkbox-checked-input-border-color: #{$plum};
+  --el-checkbox-checked-icon-color: #fff;
+  --el-checkbox-checked-text-color: #{$plum};
+}

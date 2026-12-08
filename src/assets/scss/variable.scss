@@ -1,0 +1,42 @@
+// 全局 SCSS 变量：需要的地方 `@use '@/assets/scss/variable' as *;`
+// 变量由 vite additionalData 自动注入，vue里面lang=scss可以直接使用
+
+$accent: #b9afd8; // 浅紫：选中标记 / 强调色
+$soft: #d7d1dc; // 灰紫：分隔线 / 箭头
+$plum: #5c5270; // 梅紫：菜单文字
+$deep: #3f3552; // 深紫：选中文字
+$ink: #4b4453; // 正文文字
+
+// 表格操作列按钮配色（bg 底色 / text 字色 / border 边框、悬浮色）
+$btn-tones: (
+  primary: (
+    bg: #efe9fa,
+    text: #6f5a9e,
+    border: #e3d9f6,
+  ),
+  success: (
+    bg: #eaf3ee,
+    text: #4d7a5f,
+    border: #d8e8de,
+  ),
+  warning: (
+    bg: #fbf1e4,
+    text: #a3703b,
+    border: #f1e0c8,
+  ),
+  danger: (
+    bg: #fbeae9,
+    text: #a85656,
+    border: #f2d5d4,
+  ),
+  info: (
+    bg: #eef1f4,
+    text: #5b6a78,
+    border: #dde3e9,
+  ),
+  default: (
+    bg: #f3f0ec,
+    text: #6b6461,
+    border: #e6e0d8,
+  ),
+);

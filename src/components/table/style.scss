@@ -1,0 +1,282 @@
+@use 'sass:map';
+@use '@/assets/scss/variable.scss' as *;
+
+// ① 整体
+.table-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+.table {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  letter-spacing: 0.3px;
+  --el-table-bg-color: #fff;
+  --el-table-tr-bg-color: #fff;
+  --el-table-text-color: #{$ink};
+  --el-table-border-color: #{$soft};
+  --el-table-row-hover-bg-color: #f8f5fd;
+  --el-table-current-row-bg-color: #f5f1fd;
+
+  // 单选模式：整行可点击
+  &.table-clickable .el-table__body tr {
+    cursor: pointer;
+  }
+
+  // ② 表头
+  .el-table__header {
+    th.el-table__cell {
+      background-color: #f5f1fd;
+      color: $deep;
+      font-weight: 600;
+
+      // 筛选 / 排序激活时表头不变成主色，保持深紫
+      .cell.highlight {
+        color: $deep;
+      }
+    }
+
+    // 排序三角形：未选中浅紫，选中深紫
+    .sort-caret {
+      &.ascending {
+        border-bottom-color: $soft;
+      }
+
+      &.descending {
+        border-top-color: $soft;
+      }
+    }
+
+    .ascending .sort-caret.ascending {
+      border-bottom-color: $plum;
+    }
+
+    .descending .sort-caret.descending {
+      border-top-color: $plum;
+    }
+
+    // 筛选图标
+    .el-table__column-filter-trigger i {
+      color: $plum;
+    }
+  }
+
+  // ③ 表体
+  .el-table__body td.el-table__cell {
+    color: $ink;
+  }
+
+  // 操作列不换行
+  .el-table__cell.operate-cell {
+    white-space: nowrap;
+
+    .cell {
+      white-space: nowrap;
+      padding: 0 6px;
+    }
+  }
+
+  // 合并单元格：内容垂直居中
+  .el-table__body td.el-table__cell[rowspan] {
+    vertical-align: middle;
+  }
+
+  // 文件列：单行省略，可点击下载
+  .file-link {
+    display: block;
+    overflow: hidden;
+    color: $plum;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $deep;
+    }
+  }
+
+  // 操作列按钮：圆角胶囊，浅底同色字，悬浮 / 聚焦不变色
+  .operate-btn {
+    height: 28px;
+    padding: 0 14px;
+    margin: 0 6px 0 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    border-radius: 14px;
+    box-shadow: none;
+
+    // 去掉 Element Plus 给相邻按钮加的左边距
+    & + .operate-btn {
+      margin-left: 0;
+    }
+
+    &:last-child {
+      margin-right: 0;
+    }
+
+    @each $type, $tone in $btn-tones {
+      &.el-button--#{$type} {
+        --el-button-bg-color: #{map.get($tone, bg)};
+        --el-button-text-color: #{map.get($tone, text)};
+        --el-button-border-color: #{map.get($tone, border)};
+        --el-button-hover-bg-color: #{map.get($tone, bg)};
+        --el-button-hover-text-color: #{map.get($tone, text)};
+        --el-button-hover-border-color: #{map.get($tone, border)};
+        --el-button-active-bg-color: #{map.get($tone, bg)};
+        --el-button-active-text-color: #{map.get($tone, text)};
+        --el-button-active-border-color: #{map.get($tone, border)};
+        --el-button-outline-color: #{map.get($tone, border)};
+      }
+    }
+  }
+}
+
+// ④ 分页：紫色系（small 尺寸）
+.table-pagination {
+  justify-content: flex-end;
+  padding-right: 4px;
+  --el-pagination-font-size: 12px;
+  --el-pagination-font-size-small: 12px;
+  --el-pagination-button-width-small: 26px;
+  --el-pagination-button-height-small: 26px;
+  --el-pagination-item-gap: 6px;
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-button-color: #{$plum};
+  --el-pagination-text-color: #{$plum};
+  --el-pagination-hover-color: #{$deep};
+  --el-pagination-border-radius: 6px;
+
+  // 页码 / 翻页按钮：无底色，悬浮浅紫
+  .el-pager li,
+  .btn-prev,
+  .btn-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 2px;
+    border-radius: 6px;
+    font-weight: 500;
+    line-height: 1;
+    background-color: transparent;
+    color: $plum;
+
+    &:hover {
+      color: $deep;
+      background-color: #f5f1fd;
+    }
+
+    &.is-disabled,
+    &:disabled {
+      color: #c9c3d1;
+      background-color: transparent;
+    }
+  }
+
+  // 当前页：浅紫底 + 梅紫字
+  .el-pager li.is-active {
+    color: $plum;
+    background-color: #ece6f7;
+    font-weight: 600;
+  }
+
+  // 每页条数下拉框
+  .el-select {
+    .el-select__wrapper {
+      min-height: 26px;
+      border-radius: 6px;
+      box-shadow: 0 0 0 1px $soft inset;
+    }
+  }
+
+  // 跳页输入框
+  .el-input__wrapper {
+    border-radius: 6px;
+  }
+}
+
+// ⑤ 每页条数下拉面板（teleport 到 body，配合 popper-class）
+.page-size-popper {
+  border-radius: 10px;
+  border-color: $soft;
+  box-shadow: 0 6px 20px rgba(92, 82, 112, 0.14);
+  padding: 4px;
+
+  .el-select-dropdown__item {
+    font-size: 12px;
+    color: $plum;
+    border-radius: 6px;
+    line-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+
+    &.is-hovering,
+    &:hover {
+      background-color: #f8f5fd;
+      color: $deep;
+    }
+
+    &.is-selected {
+      background-color: #f5f1fd;
+      color: $plum;
+      font-weight: 600;
+    }
+  }
+}
+
+// ⑥ 筛选面板（teleport 到 body，只能全局生效，配合 filter-class-name）
+.table-filter {
+  --el-color-primary: #{$accent};
+  --el-color-primary-light-9: #f8f5fd;
+  border: 1px solid $soft;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(92, 82, 112, 0.14);
+  overflow: hidden;
+
+  .el-table-filter__list {
+    padding: 6px;
+
+    .el-table-filter__list-item {
+      line-height: 32px;
+      border-radius: 6px;
+      color: $plum;
+
+      &:hover,
+      &:focus {
+        background-color: #f8f5fd;
+        color: $deep;
+      }
+
+      &.is-active {
+        background-color: $accent;
+        color: $deep;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .el-table-filter__bottom {
+    border-top: 1px solid $soft;
+    padding: 8px 10px;
+
+    button {
+      color: $plum;
+      font-size: 12px;
+
+      &:hover {
+        color: $deep;
+      }
+
+      &.is-disabled {
+        color: $soft;
+      }
+    }
+  }
+}
