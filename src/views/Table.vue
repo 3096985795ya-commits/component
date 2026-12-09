@@ -3,6 +3,7 @@
     <div class="page-split-main">
       <Table
         :size="panelData.size"
+        :height="panelData.height"
         :data="merged.data"
         :span-method="merged.spanMethod"
         :columns="columns"
@@ -17,7 +18,6 @@
 
     <Panel>
       <Form
-        style="margin-left:-9px"
         :item-array="panelItems"
         :data="panelData"
         :operate="[{ label: '导出 Excel', type: 'primary' }]"
@@ -35,29 +35,31 @@ import Form from "@/components/form/index.vue";
 import Panel from "@/components/Panel.vue";
 import { mergeCell } from "@/components/table/merge";
 import { exportTable, type ExportColumn } from "@/components/table/export";
-import { tableColumns, tableData } from "@/components/table/mockdata";
+import { tableColumns, tableData, type TableSize } from "@/components/table/mockdata";
 import type { FormItem } from "@/components/form/mockdata";
 
 // 面板上的开关项
 const panelItems: FormItem[] = [
-  { label: "尺寸", key: "size", type: "select", list: [
+  { label: "尺寸", key: "size", eltype: "select", list: [
     { label: "默认", value: "default" },
     { label: "放大", value: "large" },
     { label: "缩小", value: "small" }
   ]},
-  { label: "分页", key: "showPage", type: "switch" },
-  { label: "序号", key: "ifIndex", type: "switch" },
-  { label: "单选（可点击行）", key: "ifRadio", type: "switch" },
-  { label: "复选框", key: "ifSelection", type: "switch" },
-  { label: "合并", key: "ifMerge", type: "switch" },
+  { label: "高度", key: "height", eltype: "input", placeholder: "如100%"},
+  { label: "分页", key: "showPage", eltype: "switch" },
+  { label: "序号", key: "ifIndex", eltype: "switch" },
+  { label: "单选（可点击行）", key: "ifRadio", eltype: "switch" },
+  { label: "复选框", key: "ifSelection", eltype: "switch" },
+  { label: "合并", key: "ifMerge", eltype: "switch" },
 ];
 
 const panelData = reactive({
-  size: "default" as "default" | "small" | "large",
+  size: "default" as TableSize,
+  height: '100%',
   showPage: false,
   ifIndex: false,
   ifRadio: false,
-  ifSelection: true,
+  ifSelection: false,
   ifMerge: false,
 });
 

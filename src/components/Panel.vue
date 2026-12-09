@@ -84,7 +84,7 @@ const visible = ref(true)
 .panel-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 4px;
   padding: 14px 16px 16px;
   overflow: auto;
   white-space: nowrap;
@@ -96,6 +96,10 @@ const visible = ref(true)
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+
+  // 二级标题上方的分隔线（第一个二级标题不加）
+  padding-top: 8px;
+  border-top: 1px solid $soft;
 }
 
 // 字号与顶部标题一致
@@ -113,22 +117,59 @@ const visible = ref(true)
   white-space: nowrap;
 }
 
-// 新增按钮（表格下面、二级标题右侧）：跟表格操作列同一套配色
-:deep .add-btn {
+// 二级标题下面的说明文字：字号比二级标题小，允许换行
+:deep(.explain) {
+  margin-top:-4px;
+  color: #a89fb8;
+  font-size: 12px;
+  white-space: normal;
+}
+
+// 二级标题右侧的按钮组（新增 / 保存 / 取消）
+:deep .subhead-btns {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+// 面板里的操作按钮：新增 / 保存 / 取消共用尺寸、圆角、字距，只差配色
+// 悬浮、聚焦、按下都不变色
+:deep .add-btn,
+:deep .cancel-btn {
   height: 28px;
   padding: 0 14px;
+  margin: 0;
+  border-radius: 6px;
   font-size: 12px;
   letter-spacing: 0.3px;
-  border-radius: 6px;
+  box-shadow: none;
+  --el-button-hover-bg-color: var(--el-button-bg-color);
+  --el-button-hover-border-color: var(--el-button-border-color);
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-active-bg-color: var(--el-button-bg-color);
+  --el-button-active-border-color: var(--el-button-border-color);
+  --el-button-active-text-color: var(--el-button-text-color);
+  --el-button-outline-color: transparent;
+}
+
+// 新增 / 保存：跟表格操作列同一套浅底同色字
+:deep .add-btn {
   --el-button-bg-color: #{map.get($btn-tones, primary, bg)};
   --el-button-border-color: #{map.get($btn-tones, primary, border)};
   --el-button-text-color: #{map.get($btn-tones, primary, text)};
-  --el-button-hover-bg-color: #{map.get($btn-tones, primary, bg)};
-  --el-button-hover-border-color: #{map.get($btn-tones, primary, border)};
-  --el-button-hover-text-color: #{map.get($btn-tones, primary, text)};
-  --el-button-active-bg-color: #{map.get($btn-tones, primary, bg)};
-  --el-button-active-border-color: #{map.get($btn-tones, primary, border)};
-  --el-button-active-text-color: #{map.get($btn-tones, primary, text)};
+}
+
+// 取消：白底浅紫边
+:deep .cancel-btn {
+  --el-button-bg-color: #fff;
+  --el-button-border-color: #{$soft};
+  --el-button-text-color: #{$plum};
+}
+
+// 占满面板剩余高度、超出内部滚动（给表格 / 列表这类内容用）
+:deep .panel-fill {
+  flex: 1;
+  min-height: 0;
 }
 
 // 收起态按钮：垂直居中

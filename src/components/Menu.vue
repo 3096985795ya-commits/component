@@ -24,8 +24,8 @@ const props = withDefaults(defineProps<{ menus?: MenuItem[] }>(), {
       children: [
         { index: '/table', title: '表格' },
         { index: '/form', title: '表单' },
-        { index: '/file', title: '文件' },
-        { index: '/select', title: '选择器' },
+        { index: '/file', title: '文件上传' },
+        { index: '/select', title: '分组选择器' },
         { index: '/segment', title: '自定义分段' },
       ],
     },

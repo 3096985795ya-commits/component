@@ -6,6 +6,7 @@ export default createRouter({
     { path: '/', redirect: '/table' },
     { path: '/table', component: () => import('@/views/Table.vue') },
     { path: '/form', component: () => import('@/views/Form.vue') },
+    { path: '/file', component: () => import('@/views/File.vue') },
     // 其余菜单暂无页面，命中时渲染空内容
     { path: '/:pathMatch(.*)*', component: { render: () => null } },
   ],

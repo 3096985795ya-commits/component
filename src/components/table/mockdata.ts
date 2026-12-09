@@ -3,6 +3,17 @@
 export type TableRow = Record<string, any>
 export type SortOrder = 'ascending' | 'descending' | null
 
+// 表格尺寸
+export type TableSize = 'large' | 'default' | 'small'
+
+// 列对齐 / 固定
+// （用到的列都从这里取，避免多处各写一遍联合类型）
+export type TableAlign = 'left' | 'center' | 'right'
+export type TableFixed = boolean | 'left' | 'right'
+
+// 操作列按钮类型
+export type OperateType = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'default'
+
 // 排序事件载荷
 export interface SortChange {
   prop: string | null
@@ -12,7 +23,7 @@ export interface SortChange {
 // 操作列按钮
 export interface OperateItem {
   label: string
-  type: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'default'
+  type: OperateType
 }
 
 // 分页配置
@@ -27,8 +38,8 @@ export interface TableColumn {
   prop: string
   label: string
   width?: number | string
-  align?: 'left' | 'center' | 'right'
-  fixed?: boolean | 'left' | 'right'
+  align?: TableAlign
+  fixed?: TableFixed
   sortable?: false | 'custom' // 默认 false；'custom' 表示可排序（排序由组件处理）
   ifFile?: boolean // 是否为文件列：文字加下划线，可点击下载，默认 false
   filters?: Array<{ text: string; value: any }>

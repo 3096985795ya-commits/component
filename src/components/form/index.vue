@@ -2,101 +2,139 @@
   <el-form
     ref="formRef"
     :model="data"
-    :rules="rules"
+    :rules="formRules.rules"
     class="form"
-    :style="{ '--form-label-width': labelWidth }"
+    :style="{
+      '--form-label-width': labelWidth,
+      '--form-required-width': formRules.hasRequired ? '9px' : '0px',
+      '--form-required-gap': formRules.hasRequired ? '4px' : '0px',
+    }"
   >
     <el-form-item
-      v-for="item in itemArray"
+      v-for="item in fields"
       :key="item.key"
       :label="item.label"
       :prop="item.key"
-      :class="`form-item--${item.label_pos || 'left'}`"
+      :class="`form-item--${item.label_pos || labelPos}`"
       :style="{ width: item.width || formItemWidth }"
     >
-      <!-- 多行文本：默认 3 行，行数可用 line 指定，禁止拖动调整大小 -->
-      <el-input
-        v-if="item.type === 'textarea'"
-        v-model="data[item.key]"
-        type="textarea"
-        :rows="item.line ?? 3"
-        :placeholder="item.placeholder"
-        resize="none"
-      />
+      <!-- label 前的小图标：icon 传 assets/img/formIcon 下的文件名，没传就不显示 -->
+      <template #label>
+        <span class="form-item-label">
+          <img
+            v-if="item.icon"
+            class="form-item-label-icon"
+            :src="getImgUrl(`formIcon/${item.icon}`)"
+            alt=""
+          />
+          {{ item.label }}
+        </span>
+      </template>
 
-      <!-- 下拉框：multiple 为 true 时多选 + 折叠标签 -->
-      <el-select
-        v-else-if="item.type === 'select'"
-        v-model="data[item.key]"
-        :multiple="item.multiple"
-        :collapse-tags="item.multiple"
-        :collapse-tags-tooltip="item.multiple"
-        :placeholder="item.placeholder"
-        clearable
-        filterable
-        default-first-option
-        popper-class="form-popper"
-      >
-        <el-option
-          v-for="opt in item.list ?? []"
-          :key="opt.value"
-          :label="opt.label"
-          :value="opt.value"
+      <!-- 按类型自定义控件：<template #input="{ item, data }"> -->
+      <slot :name="item.eltype || 'input'" :item="item" :data="data">
+        <!-- 下拉框：multiple 为 true 时多选 + 折叠标签 -->
+        <el-select
+          v-if="item.eltype === 'select'"
+          v-model="data[item.key]"
+          :multiple="item.multiple"
+          :collapse-tags="item.multiple"
+          :collapse-tags-tooltip="item.multiple"
+          :placeholder="item.placeholder"
+          :disabled="item.disabled"
+          :allow-create="item.allowCreate ?? false"
+          clearable
+          filterable
+          default-first-option
+          popper-class="form-popper"
+        >
+          <el-option
+            v-for="opt in item.list ?? []"
+            :key="opt.value"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </el-select>
+
+        <!-- 单选组 -->
+        <el-radio-group
+          v-else-if="item.eltype === 'radio'"
+          v-model="data[item.key]"
+          :disabled="item.disabled"
+        >
+          <el-radio
+            v-for="opt in item.list ?? []"
+            :key="opt.value"
+            :value="opt.value"
+          >
+            {{ opt.label }}
+          </el-radio>
+        </el-radio-group>
+
+        <!-- 多选组 -->
+        <el-checkbox-group
+          v-else-if="item.eltype === 'checkbox'"
+          v-model="data[item.key]"
+          :disabled="item.disabled"
+        >
+          <el-checkbox
+            v-for="opt in item.list ?? []"
+            :key="opt.value"
+            :value="opt.value"
+          >
+            {{ opt.label }}
+          </el-checkbox>
+        </el-checkbox-group>
+
+        <!-- 日期：datatype 指定具体形式（date / datetime / month…），format 指定显示格式 -->
+        <el-date-picker
+          v-else-if="item.eltype === 'date'"
+          v-model="data[item.key]"
+          :type="(item.datatype as DatePickerType) || 'date'"
+          :format="item.format"
+          :placeholder="item.placeholder"
+          :disabled="item.disabled"
+          clearable
+          popper-class="form-popper"
         />
-      </el-select>
+        <!-- 开关 -->
+        <el-switch
+          v-else-if="item.eltype === 'switch'"
+          v-model="data[item.key]"
+          :disabled="item.disabled"
+        />
 
-      <!-- 单选组 -->
-      <el-radio-group v-else-if="item.type === 'radio'" v-model="data[item.key]">
-        <el-radio
-          v-for="opt in item.list ?? []"
-          :key="opt.value"
-          :value="opt.value"
-        >
-          {{ opt.label }}
-        </el-radio>
-      </el-radio-group>
+        <!-- 文件上传：limit / drag / explain / preview_type / accept 都映射到文件组件上 -->
+        <FileComp
+          v-else-if="item.eltype === 'file'"
+          v-model:files="data[item.key]"
+          :limit="item.limit"
+          :drag="item.drag"
+          :explain="item.explain"
+          :preview_type="item.preview_type"
+          :accept="item.accept"
+          :disabled="item.disabled"
+        />
 
-      <!-- 多选组 -->
-      <el-checkbox-group
-        v-else-if="item.type === 'checkbox'"
-        v-model="data[item.key]"
-      >
-        <el-checkbox
-          v-for="opt in item.list ?? []"
-          :key="opt.value"
-          :value="opt.value"
-        >
-          {{ opt.label }}
-        </el-checkbox>
-      </el-checkbox-group>
-
-      <!-- 日期：datetype 指定具体类型（date / datetime / month…），format 指定显示格式 -->
-      <el-date-picker
-        v-else-if="item.type === 'date'"
-        v-model="data[item.key]"
-        :type="item.datetype || 'date'"
-        :format="item.format"
-        :placeholder="item.placeholder"
-        clearable
-        popper-class="form-popper"
-      />
-
-      <!-- 开关 -->
-      <el-switch
-        v-else-if="item.type === 'switch'"
-        v-model="data[item.key]"
-      />
-
-      <!-- 兜底：单行输入框 -->
-      <el-input
-        v-else
-        v-model="data[item.key]"
-        :placeholder="item.placeholder"
-      />
+        <!-- 兜底：输入框-->
+        <el-input
+          v-else
+          v-model="data[item.key]"
+          :type="item.datatype"
+          :rows="item.line ?? 3"
+          :maxlength="item.maxlength"
+          :min="item.min"
+          :max="item.max"
+          :step="item.step"
+          :disabled="item.disabled"
+          :show-password="item.datatype=='password'"
+          show-word-limit
+          :placeholder="item.placeholder"
+          clearable
+          resize="none"
+        />
+      </slot>
     </el-form-item>
-
-    <!-- 自定义内容：插在表单项后面，作为 el-form 的子节点 -->
-    <slot />
 
     <!-- 底部按钮：配置项同表格的操作列（label + type） -->
     <div v-if="operate.length" class="form-footer">
@@ -114,10 +152,17 @@
 </template>
 
 <script setup lang="ts">
-import type { FormInstance, FormItemRule } from "element-plus";
+import type {
+  DatePickerType,
+  FormInstance,
+  FormItemRule,
+} from "element-plus";
+import { getImgUrl } from "@/assets/ts/asset";
+import FileComp from "@/components/file/index.vue";
 import {
   formItems,
-  type FormItem,
+  type FormItemField,
+  type FormLabelPos,
   type FormModel,
   type OperateItem,
 } from "./mockdata";
@@ -125,14 +170,16 @@ import {
 const props = withDefaults(
   defineProps<{
     labelWidth?: string; // 每项 label 的宽度，字符串，如 '80px'
-    formItemWidth?: string; // 每一项（el-form-item）的宽度，字符串，如 '50%'
-    itemArray?: FormItem[]; // 表单里的每一项
+    formItemWidth?: string; // el-form-item的宽度，字符串，如 '50%'
+    itemArray?: FormItemField[]; // 表单项
+    labelPos?: FormLabelPos; // 整体标签位置，默认 left；表单项自己定义了 label_pos 就以它为准
     data?: FormModel; // 表单数据，传入前要深拷贝避免污染数据，直接作为 el-form 的 model
     operate?: OperateItem[]; // 底部按钮，结构同表格的操作列
   }>(),
   {
-    labelWidth: "80px",
+    labelWidth: "110px",
     formItemWidth: "calc(50% - 6px)",
+    labelPos: "left",
     itemArray: () => formItems,
     data: () => ({}),
     operate: () => [],
@@ -143,32 +190,44 @@ const emit = defineEmits<{
   (e: "operate-click", payload: { label: string }): void;
 }>();
 
-// data 里没有的字段先补上空值：多选（checkbox / select multiple）给 []，其余给 ''
-props.itemArray.forEach((item) => {
+// 表单项：key 没传就用 label 当字段名
+type FieldWithKey = FormItemField & { key: string };
+
+const fields = computed<FieldWithKey[]>(() =>
+  props.itemArray.map((item) => ({ ...item, key: item.key || item.label })),
+);
+
+// data 里没有的字段先补上空值
+fields.value.forEach((item) => {
   if (props.data[item.key] === undefined) {
     props.data[item.key] =
-      item.type === "checkbox" || (item.type === "select" && item.multiple)
+      item.eltype === "checkbox" ||
+      item.eltype === "file" ||
+      (item.eltype === "select" && item.multiple)
         ? []
-        : item.type === "switch"
+        : item.eltype === "switch"
           ? false
           : "";
   }
 });
 
-// 从 itemArray 里收集校验规则：只有配了 rules 的字段才参与校验
-const rules = computed(() => {
-  const result: Record<string, FormItemRule[]> = {};
+// 一次遍历：收集校验规则，同时记下有没有必传项
+const formRules = computed(() => {
+  const rules: Record<string, FormItemRule[]> = {};
+  let hasRequired = false;
 
-  props.itemArray.forEach((item) => {
-    if (item.rules?.length) result[item.key] = item.rules;
+  fields.value.forEach((item) => {
+    if (!item.rules?.length) return;
+
+    rules[item.key] = item.rules;
+    if (item.rules.some((rule) => rule.required)) hasRequired = true;
   });
 
-  return result;
+  return { rules, hasRequired };
 });
 
-const formRef = ref<FormInstance>();
-
 // 主动校验：通过返回 true，不通过返回 false（不往外抛错）
+const formRef = ref<FormInstance>();
 const validate = async () => {
   try {
     return (await formRef.value?.validate()) ?? false;

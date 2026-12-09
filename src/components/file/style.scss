@@ -1,0 +1,268 @@
+@use 'sass:map';
+@use '@/assets/scss/variable.scss' as *;
+
+// 本组件的 <style> 是 scoped：自己模板里的类直接写，
+// Element 内部的节点统一用 :deep() 穿透（伪类 / 状态也要写在 :deep 里面）
+// 预览层的样式在 assets/scss/global.scss（.el-image-viewer__wrapper）
+
+// ① 整体：上传区在上，文件列表在下（照片墙反过来）；列表占满剩余高度、超出滚动
+.file {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+
+  // 触发区 / 说明文字固定高度，不参与伸缩
+  .file-upload {
+    flex: none;
+  }
+
+  // 照片墙：列表在 Element 内部，让「列表」自己滚动，
+  // 上传按钮（可拖拽时的虚线区）和说明文字的高度还是要留出来
+  &.file--card .file-upload {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+
+    :deep(.el-upload-list--picture-card) {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      align-content: flex-start;
+    }
+
+    // 说明文字放到照片墙上面，并固定占高度
+    .file-explain {
+      order: -1;
+      flex: none;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+  }
+
+  // 禁用态：上传区不可点 / 不可拖
+  :deep(.el-upload.is-disabled) {
+    cursor: not-allowed;
+
+    .file-drop,
+    .file-button,
+    .file-plus {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  // 触发区：撑满宽度、靠左，悬浮 / 聚焦都不变色
+  :deep(.el-upload) {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    border: 0;
+    outline: none;
+    color: inherit;
+  }
+
+  :deep(.el-upload:focus),
+  :deep(.el-upload:focus-visible) {
+    border: 0;
+    outline: none;
+    color: inherit;
+  }
+
+  // 拖拽模式下 Element 自带一层边框和内边距，去掉它，统一用 .file-drop 的样式
+  :deep(.el-upload-dragger) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  // 照片墙模式：Element 会把触发区做成 148px 的方块，这里统一成整行
+  :deep(.el-upload--picture-card) {
+    width: 100%;
+    height: auto;
+    border: 0;
+    background-color: transparent;
+  }
+
+  // 照片墙 + 非拖拽：触发区就是跟在图片后面的加号方块
+  &:not(.file--drag) :deep(.el-upload--picture-card) {
+    width: var(--el-upload-list-picture-card-size);
+    height: var(--el-upload-list-picture-card-size);
+    margin: 0 8px 8px 0;
+    border: 1px dashed $soft;
+    border-radius: 6px;
+    background-color: #fdfcff;
+    color: $plum;
+  }
+
+  // 照片墙列表：用 Element 自带的，图片项和加号方块排在一起
+  :deep(.el-upload-list--picture-card) {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  :deep(.el-upload-list--picture-card .el-upload-list__item-thumbnail) {
+    border-radius: 6px;
+  }
+}
+
+// ② 拖拽区：虚线框，颜色固定（悬浮 / 聚焦不变），内边距收紧
+.file-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 12px;
+  border: 1px dashed $soft;
+  border-radius: 8px;
+  background-color: #fdfcff;
+
+  .file-drop-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .file-text {
+    color: $ink;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+  }
+}
+
+// ③ 普通模式的按钮：跟表格操作列同一套配色，悬浮 / 聚焦不变色
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #{map.get($btn-tones, primary, border)};
+  border-radius: 6px;
+  background-color: #{map.get($btn-tones, primary, bg)};
+  color: #{map.get($btn-tones, primary, text)};
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+
+  .file-button-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// ④ 照片墙的加号方块：铺满方块，只放一个加号
+.file-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+// ⑤ 说明文字
+.file-explain {
+  margin-top: 6px;
+  color: #a89fb8;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: normal;
+}
+
+// ⑥ 文件列表：文字列表 / 图片列表
+.file-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+
+  // 文字列表：悬浮 / 聚焦加浅紫底
+  .file-list--text & {
+    &:hover,
+    &:focus-within {
+      background-color: #f8f5fd;
+    }
+  }
+
+  // 图片列表：和 Element 自带的一样，带边框、内边距也大一点
+  .file-list--picture & {
+    padding: 10px;
+    border: 1px solid $soft;
+    background-color: #fff;
+  }
+}
+
+.file-item-icon {
+  flex: none;
+  color: $plum;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.file-item-thumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background-color: #fdfcff;
+  object-fit: contain;
+  cursor: pointer;
+
+  // 图片列表：缩略图和 Element 自带的一样大
+  .file-list--picture & {
+    width: 70px;
+    height: 70px;
+    background-color: #fff;
+  }
+}
+
+// 文件名输入框：无边框、无底色，悬浮 / 聚焦都不变色
+.file-item-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background-color: transparent;
+  color: $plum;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  text-overflow: ellipsis;
+
+  &:hover,
+  &:focus {
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: $plum;
+  }
+}
+
+.file-item-del {
+  flex: none;
+  color: $plum;
+  font-size: 14px;
+  cursor: pointer;
+}

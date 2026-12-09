@@ -85,6 +85,7 @@ import {
   type SortChange,
   type TableColumn,
   type TableRow,
+  type TableSize,
 } from './mockdata'
 import { compareValue, isBlank } from '@/assets/ts/util'
 
@@ -95,7 +96,7 @@ const props = withDefaults(
   defineProps<{
     columns?: TableColumn[]
     data?: TableRow[]
-    size?: 'large' | 'default' | 'small'
+    size?: TableSize
     height?: string
     emptyPos?: 'first' | 'last' // 空数据放在最前 / 最后，默认 last
     defaultSort?: Sort // 初始排序，参数同 sort-change

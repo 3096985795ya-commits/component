@@ -14,10 +14,6 @@
   // label 宽度：由 labelWidth 这个 prop 通过行内 CSS 变量传入，默认 80px
   --form-label-width: 80px;
 
-  // 星号位：label 和 top 模式下的内容区共用，保证两边左对齐
-  --form-required-width: 9px;
-  --form-required-gap: 4px;
-
   // 文字 / 边框
   --el-text-color-regular: #{$ink}; // 标签、输入文字
   --el-text-color-placeholder: #a89fb8; // 占位文字（与面板下拉一致）
@@ -81,10 +77,23 @@
 
 // 单项：间距 + label 固定宽度
 .form .el-form-item {
-  --el-form-item-margin-bottom: 16px;
+  --el-form-item-margin-bottom: 12px;
 
   .el-form-item__label {
     width: var(--form-label-width);
+  }
+
+  // label 里的小图标（传了 icon 才显示）
+  .form-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .form-item-label-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
   }
 
   // 星号占位：不管必填与否，label 左侧都留出同样宽度的星号位，文字才能对齐

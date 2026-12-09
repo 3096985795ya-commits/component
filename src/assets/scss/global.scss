@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 // 全局样式（main.ts 中统一引入）
 
 * {
@@ -15,6 +17,11 @@ body,
 body {
   background: #fff;
   color: $ink;
+
+  // 遮罩统一成一档淡紫：弹窗、抽屉、预览都取这几个变量（打开 / 点击后颜色不再跳）
+  --el-overlay-color: rgba(63, 53, 82, 0.1);
+  --el-overlay-color-light: rgba(63, 53, 82, 0.1);
+  --el-overlay-color-lighter: rgba(63, 53, 82, 0.1);
 }
 
 // 页面布局：左右分欄
@@ -78,4 +85,161 @@ body .el-checkbox {
   --el-checkbox-checked-input-border-color: #{$plum};
   --el-checkbox-checked-icon-color: #fff;
   --el-checkbox-checked-text-color: #{$plum};
+}
+
+// ⑩ 预览层：紫色系玻璃质感（颜色固定，不随悬浮变化）
+.el-image-viewer__wrapper {
+  // 遮罩：深紫半透明
+  .el-image-viewer__mask {
+    background-color: $deep;
+    opacity: 0.2;
+  }
+
+  // 关闭 / 上一张 / 下一张：圆形玻璃按钮
+  .el-image-viewer__close,
+  .el-image-viewer__prev,
+  .el-image-viewer__next {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    background-color: rgba(92, 82, 112, 0.72);
+    backdrop-filter: blur(6px);
+    opacity: 1;
+  }
+
+  .el-image-viewer__close {
+    top: 24px;
+    right: 24px;
+  }
+
+  .el-image-viewer__prev {
+    left: 24px;
+  }
+
+  .el-image-viewer__next {
+    right: 24px;
+  }
+
+  // 按钮里的图标统一白色、固定大小
+  .el-image-viewer__btn .el-icon {
+    color: #fff;
+    font-size: 18px;
+  }
+
+  // 底部工具栏：胶囊形玻璃条
+  .el-image-viewer__actions {
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    background-color: rgba(92, 82, 112, 0.72);
+    backdrop-filter: blur(6px);
+
+    .el-image-viewer__actions__inner {
+      color: #fff;
+      font-size: 18px;
+      gap: 18px;
+    }
+  }
+
+  // 图片：圆角 + 投影，衬在遮罩上更立体
+  .el-image-viewer__img {
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  }
+}
+
+// ⑪ 弹窗（ElMessageBox）：紫色系（加 body 前缀提高优先级，避免被按需加载的 EP 样式覆盖）
+body .el-message-box {
+  --el-messagebox-border-radius: 10px;
+  padding: 16px 18px;
+  border-color: #{$soft};
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(92, 82, 112, 0.14);
+
+  // 标题
+  .el-message-box__title {
+    color: $deep;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  // 关闭按钮：悬浮、聚焦都不变色
+  .el-message-box__headerbtn {
+    top: 2px;
+    right: 2px;
+
+    .el-message-box__close {
+      color: $plum;
+    }
+
+    &:hover .el-message-box__close,
+    &:focus .el-message-box__close {
+      color: $plum;
+    }
+  }
+
+  // 内容
+  .el-message-box__content {
+    padding-top: 10px;
+    color: $ink;
+    font-size: 13px;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+  }
+
+  // 输入框（prompt）：和表单里的输入框一致，悬浮 / 聚焦不变色
+  .el-message-box__input .el-input__wrapper {
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px #{$soft} inset;
+
+    &:hover,
+    &.is-focus {
+      box-shadow: 0 0 0 1px #{$soft} inset;
+    }
+  }
+
+  // 底部按钮：主按钮梅紫填充，次按钮白底浅紫边，悬浮 / 聚焦不变色
+  .el-message-box__btns {
+    padding-top: 14px;
+
+    .el-button {
+      height: 32px;
+      padding: 0 18px;
+      margin: 0 0 0 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      box-shadow: none;
+
+      --el-button-hover-bg-color: var(--el-button-bg-color);
+      --el-button-hover-border-color: var(--el-button-border-color);
+      --el-button-hover-text-color: var(--el-button-text-color);
+      --el-button-active-bg-color: var(--el-button-bg-color);
+      --el-button-active-border-color: var(--el-button-border-color);
+      --el-button-active-text-color: var(--el-button-text-color);
+      --el-button-outline-color: transparent;
+    }
+
+    // 主按钮：和上传按钮同一套背景 / 边框 / 文字色
+    .el-button--primary {
+      --el-button-bg-color: #{map.get($btn-tones, primary, bg)};
+      --el-button-border-color: #{map.get($btn-tones, primary, border)};
+      --el-button-text-color: #{map.get($btn-tones, primary, text)};
+    }
+
+    .el-button--default {
+      --el-button-bg-color: #fff;
+      --el-button-border-color: #{$soft};
+      --el-button-text-color: #{$plum};
+    }
+  }
+}
+
+// 弹窗遮罩：与上面统一的淡紫保持一致
+body .el-overlay,
+body .el-overlay-message-box {
+  background-color: rgba(63, 53, 82, 0.1);
 }
