@@ -1,0 +1,241 @@
+@use '@/assets/scss/variable.scss' as *;
+
+// 本组件的 <style> 是 scoped：自己的类直接写，
+// Element 内部的节点统一用 :deep() 穿透（伪类 / 状态也要写在 :deep 里面）
+
+// ① 触发按钮：宽度随 btnName 自适应，点击弹出 / 收起内容
+.group-select-trigger {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  --el-button-bg-color: #fff;
+  --el-button-border-color: #{$soft};
+  --el-button-text-color: #{$plum};
+  --el-button-hover-bg-color: #fff;
+  --el-button-hover-border-color: #{$accent};
+  --el-button-hover-text-color: #{$plum};
+  --el-button-active-bg-color: #fff;
+  --el-button-active-border-color: #{$accent};
+  --el-button-active-text-color: #{$plum};
+
+  .group-select-trigger-arrow {
+    margin-left: 6px;
+    color: $soft;
+    font-size: 12px;
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  &:hover .group-select-trigger-arrow {
+    color: $plum;
+  }
+
+  // 展开时箭头朝上
+  &.is-open .group-select-trigger-arrow {
+    color: $plum;
+    transform: rotate(180deg);
+  }
+}
+
+// ② 弹层内容：搜索 + 分组 + 底部按钮
+.group-select-panel {
+  // Element 内部（单选选中、聚焦轮廓等）统一取主题紫
+  --el-color-primary: #{$plum};
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  background-color: #faf8fd;
+}
+
+// ③ 搜索框：固定在最上面，不参与滚动
+.group-select-search {
+  flex: none;
+
+  :deep(.el-input__wrapper) {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #{$soft} inset;
+
+    &:hover,
+    &.is-focus {
+      box-shadow: 0 0 0 1px #{$accent} inset;
+    }
+  }
+}
+
+// ④ 分组区：占满剩余高度，内容超出时滚动
+.group-select-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+}
+
+// ⑤ 底部按钮：固定在最下面
+.group-select-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #ece7f4;
+}
+
+// 底部按钮：浅紫药丸形，悬浮 / 按下只加深底色
+.group-select-footer :deep(.el-button) {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-size: 12px;
+  --el-button-bg-color: #f3eefb;
+  --el-button-border-color: #e3d9f6;
+  --el-button-text-color: #{$plum};
+  --el-button-hover-bg-color: #ece4f8;
+  --el-button-hover-border-color: #{$accent};
+  --el-button-hover-text-color: #{$plum};
+  --el-button-active-bg-color: #ece4f8;
+  --el-button-active-border-color: #{$accent};
+  --el-button-active-text-color: #{$plum};
+}
+
+// ⑥ 单个分组：标题在上，选项在下
+.group-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// ⑦ 分组标题：左侧一小段浅紫标记，点击可折叠 / 展开
+.group-select-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: $deep;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  user-select: none;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    background-color: $accent;
+  }
+
+  &:hover .group-select-label-arrow {
+    color: $plum;
+  }
+}
+
+// 折叠箭头：展开时向下，折叠时向右
+.group-select-label-arrow {
+  color: $soft;
+  font-size: 12px;
+  transition: color 0.2s;
+}
+
+// 分组最右侧的全选复选框
+.group-select-label-check {
+  margin-left: auto;
+}
+
+// ⑧ 选项：默认自动换行；lineCount 有值时按列数的网格排列
+.group-select-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+
+  &.is-grid {
+    display: grid;
+    gap: 8px 12px;
+  }
+}
+
+// ⑨ 复选框 / 单选框：字号小一号、颜色跟随主题
+.group-select-panel :deep(.el-checkbox),
+.group-select-panel :deep(.el-radio) {
+  height: 22px;
+  margin-right: 0;
+  color: $ink;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+// ⑩ 网格模式：每项撑满一格，文字过长省略
+.group-select-panel :deep(.group-select-options.is-grid) {
+  .el-checkbox,
+  .el-radio {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .el-checkbox__label,
+  .el-radio__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// ⑪ 选项里的颜色选择器：夹在复选框 / 单选框和文字之间
+.group-select-panel :deep(.group-select-option-color) {
+  margin-right: 6px;
+  vertical-align: middle;
+  line-height: 1;
+
+  .el-color-picker__trigger {
+    width: 20px;
+    height: 20px;
+    padding: 2px;
+    border-radius: 4px;
+  }
+
+  .el-color-picker__color {
+    border-radius: 2px;
+  }
+
+  .el-color-picker__icon {
+    font-size: 12px;
+  }
+}
+
+// ⑫ 复选框：紫色系（边框 / 悬浮 / 选中）
+.group-select-panel :deep(.el-checkbox) {
+  --el-checkbox-font-size: 13px;
+  --el-checkbox-text-color: #{$ink};
+  --el-checkbox-input-border: 1px solid #{$soft};
+  --el-checkbox-input-border-color-hover: #{$plum};
+  --el-checkbox-checked-bg-color: #{$plum};
+  --el-checkbox-checked-input-border-color: #{$plum};
+  --el-checkbox-checked-icon-color: #fff;
+  --el-checkbox-checked-text-color: #{$plum};
+}
+
+// ⑬ 单选框：与复选框同一套紫色
+// （选中态用的是 --el-color-primary，已在 .group-select-panel 上改成主题紫）
+.group-select-panel :deep(.el-radio) {
+  --el-radio-font-size: 13px;
+  --el-radio-text-color: #{$ink};
+  --el-radio-input-border: 1px solid #{$soft};
+  --el-radio-input-border-color-hover: #{$plum};
+  --el-radio-input-bg-color: #fff;
+}
+
+// ⑭ 选中态文字：梅紫 + 加粗
+.group-select-panel :deep(.el-checkbox.is-checked .el-checkbox__label),
+.group-select-panel :deep(.el-radio.is-checked .el-radio__label) {
+  color: $plum;
+  font-weight: 600;
+}
